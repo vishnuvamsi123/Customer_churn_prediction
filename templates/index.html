@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Churn Prediction Dashboard</title>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <style>
+    :root {
+      --bg-color: #080c14;
+      --card-bg: rgba(15, 23, 42, 0.65);
+      --border-color: rgba(255, 255, 255, 0.08);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
+      --font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-color);
+      background-image: 
+        radial-gradient(at 0% 0%, rgba(59, 130, 246, 0.12) 0px, transparent 50%),
+        radial-gradient(at 100% 0%, rgba(16, 185, 129, 0.08) 0px, transparent 50%);
+      font-family: var(--font-family);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    header h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2.6rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #fff 40%, #93c5fd 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    header p {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      font-weight: 300;
+    }
+
+    main {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    @media (min-width: 992px) {
+      main {
+        grid-template-columns: 1.3fr 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(20px);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+    }
+
+    .section-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid rgba(255, 255, 255, 0.05);
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    @media (min-width: 576px) {
+      .form-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .form-group label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .form-control {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.95rem;
+      transition: all 0.2s ease;
+      width: 100%;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: rgba(255, 255, 255, 0.05);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+    }
+
+    select.form-control option {
+      background-color: #0f172a;
+      color: var(--text-main);
+    }
+
+    .btn {
+      display: inline-block;
+      width: 100%;
+      padding: 1rem;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+      text-decoration: none;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .btn:hover {
+      background: var(--primary-hover);
+      box-shadow: 0 4px 15px rgba(59, 130, 246, 0.35);
+    }
+
+    .btn-clear {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      margin-top: 10px;
+    }
+
+    .btn-clear:hover {
+      background: rgba(255, 255, 255, 0.1);
+      box-shadow: none;
+    }
+
+    /* Result Panel Styling */
+    .result-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      min-height: 400px;
+    }
+
+    .gauge-wrapper {
+      position: relative;
+      width: 200px;
+      height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gauge-circle {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .gauge-bg {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.05);
+      stroke-width: 12;
+    }
+
+    .gauge-fill {
+      fill: none;
+      stroke: var(--primary);
+      stroke-width: 12;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 1s ease-out;
+    }
+
+    .gauge-fill.success { stroke: var(--success); }
+    .gauge-fill.warning { stroke: var(--warning); }
+    .gauge-fill.danger { stroke: var(--danger); }
+
+    .gauge-text {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gauge-value {
+      font-family: 'Outfit', sans-serif;
+      font-size: 2.5rem;
+      font-weight: 800;
+    }
+
+    .gauge-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+    }
+
+    .risk-badge {
+      display: inline-block;
+      padding: 0.4rem 1rem;
+      border-radius: 9999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .risk-badge.success { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    .risk-badge.warning { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+    .risk-badge.danger { background: rgba(239, 68, 68, 0.15); color: #f87171; }
+
+    .result-summary h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.8rem;
+      text-align: center;
+      margin-bottom: 0.5rem;
+    }
+
+    .result-summary p {
+      color: var(--text-muted);
+      text-align: center;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .alert {
+      padding: 1rem;
+      border-radius: 8px;
+      margin-bottom: 1.5rem;
+      background: rgba(239, 68, 68, 0.15);
+      border-left: 4px solid var(--danger);
+      color: #fca5a5;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>Customer Churn Predictor</h1>
+      <p>Enter subscriber demographics, engagement, and contract details to calculate cancellation risk probability.</p>
+    </header>
+
+    <main>
+      <!-- Left Column: Input Form -->
+      <div class="card">
+        <form action="/predict" method="POST">
+          
+          <!-- 1. Customer Profile -->
+          <div class="section-title">
+            <i class="fa-solid fa-user"></i> Customer Profile
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="Gender">Gender</label>
+              <select name="Gender" id="Gender" class="form-control">
+                <option value="Male" {% if form_data and form_data.Gender == 'Male' %}selected{% endif %}>Male</option>
+                <option value="Female" {% if form_data and form_data.Gender == 'Female' %}selected{% endif %}>Female</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="Age">Age</label>
+              <input type="number" name="Age" id="Age" class="form-control" min="18" max="100" value="{{ form_data.Age if form_data else 40 }}" required>
+            </div>
+            <div class="form-group">
+              <label for="Married">Married</label>
+              <select name="Married" id="Married" class="form-control">
+                <option value="No" {% if form_data and form_data.Married == 'No' %}selected{% endif %}>No</option>
+                <option value="Yes" {% if form_data and form_data.Married == 'Yes' %}selected{% endif %}>Yes</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="Number_of_Dependents">Number of Dependents</label>
+              <input type="number" name="Number_of_Dependents" id="Number_of_Dependents" class="form-control" min="0" max="10" value="{{ form_data.Number_of_Dependents if form_data else 0 }}" required>
+            </div>
+            <div class="form-group">
+              <label for="City">City</label>
+              <input type="text" name="City" id="City" class="form-control" placeholder="e.g., Glendale, Costa Mesa" value="{{ form_data.City if form_data else '' }}">
+            </div>
+            <div class="form-group">
+              <label for="Number_of_Referrals">Number of Referrals</label>
+              <input type="number" name="Number_of_Referrals" id="Number_of_Referrals" class="form-control" min="0" max="20" value="{{ form_data.Number_of_Referrals if form_data else 0 }}" required>
+            </div>
+          </div>
+
+          <!-- 2. Services & Usage -->
+          <div class="section-title">
+            <i class="fa-solid fa-signal"></i> Subscription Services
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="Tenure_in_Months">Tenure (Months)</label>
+              <input type="number" name="Tenure_in_Months" id="Tenure_in_Months" class="form-control" min="1" max="120" value="{{ form_data.Tenure_in_Months if form_data else 12 }}" required>
+            </div>
+            <div class="form-group">
+              <label for="Offer">Offer Applied</label>
+              <select name="Offer" id="Offer" class="form-control">
+                <option value="None" {% if form_data and form_data.Offer == 'None' %}selected{% endif %}>None</option>
+                <option value="Offer A" {% if form_data and form_data.Offer == 'Offer A' %}selected{% endif %}>Offer A</option>
+                <option value="Offer B" {% if form_data and form_data.Offer == 'Offer B' %}selected{% endif %}>Offer B</option>
+                <option value="Offer C" {% if form_data and form_data.Offer == 'Offer C' %}selected{% endif %}>Offer C</option>
+                <option value="Offer D" {% if form_data and form_data.Offer == 'Offer D' %}selected{% endif %}>Offer D</option>
+                <option value="Offer E" {% if form_data and form_data.Offer == 'Offer E' %}selected{% endif %}>Offer E</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="Phone_Service">Phone Service</label>
+              <select name="Phone_Service" id="Phone_Service" class="form-control">
+                <option value="Yes" {% if form_data and form_data.Phone_Service == 'Yes' %}selected{% endif %}>Yes</option>
+                <option value="No" {% if form_data and form_data.Phone_Service == 'No' %}selected{% endif %}>No</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="Multiple_Lines">Multiple Lines</label>
+              <select name="Multiple_Lines" id="Multiple_Lines" class="form-control">
+                <option value="No" {% if form_data and form_data.Multiple_Lines == 'No' %}selected{% endif %}>No</option>
+                <option value="Yes" {% if form_data and form_data.Multiple_Lines == 'Yes' %}selected{% endif %}>Yes</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="Internet_Service">Internet Service</label>
+              <select name="Internet_Service" id="Internet_Service" class="form-control">
+                <option value="Yes" {% if form_data and form_data.Internet_Service == 'Yes' %}selected{% endif %}>Yes</option>
+                <option value="No" {% if form_data and form_data.Internet_Service == 'No' %}selected{% endif %}>No</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="Internet_Type">Internet Type</label>
+              <select name="Internet_Type" id="Internet_Type" class="form-control">
+                <option value="None" {% if form_data and form_data.Internet_Type == 'None' %}selected{% endif %}>None</option>
+                <option value="DSL" {% if form_data and form_data.Internet_Type == 'DSL' %}selected{% endif %}>DSL</option>
+                <option value="Fiber Optic" {% if form_data and form_data.Internet_Type == 'Fiber Optic' %}selected{% endif %}>Fiber Optic</option>
+                <option value="Cable" {% if form_data and form_data.Internet_Type == 'Cable' %}selected{% endif %}>Cable</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="Unlimited_Data">Unlimited Data Plan</label>
+              <select name="Unlimited_Data" id="Unlimited_Data" class="form-control">
+                <option value="Yes" {% if form_data and form_data.Unlimited_Data == 'Yes' %}selected{% endif %}>Yes</option>
+                <option value="No" {% if form_data and form_data.Unlimited_Data == 'No' %}selected{% endif %}>No</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="Avg_Monthly_GB_Download">Avg Monthly GB Download</label>
+              <input type="number" name="Avg_Monthly_GB_Download" id="Avg_Monthly_GB_Download" class="form-control" min="0" max="200" value="{{ form_data.Avg_Monthly_GB_Download if form_data else 15 }}" required>
+            </div>
+          </div>
+
+          <!-- 3. Add-on Services -->
+          <div class="section-title">
+            <i class="fa-solid fa-shield-halved"></i> Add-on Features & Security
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="Online_Security">Online Security</label>
+              <select name="Online_Security" id="Online_Security" class="form-control">
+                <option value="No" {% if form_data and form_data.Online_Security == 'No' %}selected{% endif %}>No</option>
+                <option value="Yes" {% if form_data and form_data.Online_Security == 'Yes' %}selected{% endif %}>Yes</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="Online_Backup">Online Backup</label>
+              <select name="Online_Backup" id="Online_Backup" class="form-control">
+                <option value="No" {% if form_data and form_data.Online_Backup == 'No' %}selected{% endif %}>No</option>
+                <option value="Yes" {% if form_data and form_data.Online_Backup == 'Yes' %}selected{% endif %}>Yes</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="Device_Protection_Plan">Device Protection</label>
+              <select name="Device_Protection_Plan" id="Device_Protection_Plan" class="form-control">
+                <option value="No" {% if form_data and form_data.Device_Protection_Plan == 'No' %}selected{% endif %}>No</option>
+                <option value="Yes" {% if form_data and form_data.Device_Protection_Plan == 'Yes' %}selected{% endif %}>Yes</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="Premium_Tech_Support">Tech Support</label>
+              <select name="Premium_Tech_Support" id="Premium_Tech_Support" class="form-control">
+                <option value="No" {% if form_data and form_data.Premium_Tech_Support == 'No' %}selected{% endif %}>No</option>
+                <option value="Yes" {% if form_data and form_data.Premium_Tech_Support == 'Yes' %}selected{% endif %}>Yes</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="Streaming_TV">Streaming TV</label>
+              <select name="Streaming_TV" id="Streaming_TV" class="form-control">
+                <option value="No" {% if form_data and form_data.Streaming_TV == 'No' %}selected{% endif %}>No</option>
+                <option value="Yes" {% if form_data and form_data.Streaming_TV == 'Yes' %}selected{% endif %}>Yes</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="Streaming_Movies">Streaming Movies</label>
+              <select name="Streaming_Movies" id="Streaming_Movies" class="form-control">
+                <option value="No" {% if form_data and form_data.Streaming_Movies == 'No' %}selected{% endif %}>No</option>
+                <option value="Yes" {% if form_data and form_data.Streaming_Movies == 'Yes' %}selected{% endif %}>Yes</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 4. Contract & Financials -->
+          <div class="section-title">
+            <i class="fa-solid fa-file-invoice-dollar"></i> Contract & Billing
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="Contract">Contract Type</label>
+              <select name="Contract" id="Contract" class="form-control">
+                <option value="Month-to-month" {% if form_data and form_data.Contract == 'Month-to-month' %}selected{% endif %}>Month-to-month</option>
+                <option value="One year" {% if form_data and form_data.Contract == 'One year' %}selected{% endif %}>One year</option>
+                <option value="Two year" {% if form_data and form_data.Contract == 'Two year' %}selected{% endif %}>Two year</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="Paperless_Billing">Paperless Billing</label>
+              <select name="Paperless_Billing" id="Paperless_Billing" class="form-control">
+                <option value="Yes" {% if form_data and form_data.Paperless_Billing == 'Yes' %}selected{% endif %}>Yes</option>
+                <option value="No" {% if form_data and form_data.Paperless_Billing == 'No' %}selected{% endif %}>No</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="Payment_Method">Payment Method</label>
+              <select name="Payment_Method" id="Payment_Method" class="form-control">
+                <option value="Credit Card" {% if form_data and form_data.Payment_Method == 'Credit Card' %}selected{% endif %}>Credit Card</option>
+                <option value="Bank Withdrawal" {% if form_data and form_data.Payment_Method == 'Bank Withdrawal' %}selected{% endif %}>Bank Withdrawal</option>
+                <option value="Mailed Check" {% if form_data and form_data.Payment_Method == 'Mailed Check' %}selected{% endif %}>Mailed Check</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="Monthly_Charge">Monthly Charge ($)</label>
+              <input type="number" step="0.01" name="Monthly_Charge" id="Monthly_Charge" class="form-control" min="0" value="{{ form_data.Monthly_Charge if form_data else 65.6 }}" required>
+            </div>
+            <div class="form-group">
+              <label for="Total_Charges">Total Charges ($)</label>
+              <input type="number" step="0.01" name="Total_Charges" id="Total_Charges" class="form-control" min="0" value="{{ form_data.Total_Charges if form_data else 787.2 }}" required>
+            </div>
+            <div class="form-group">
+              <label for="Avg_Monthly_Long_Distance_Charges">Avg Monthly Long Distance ($)</label>
+              <input type="number" step="0.01" name="Avg_Monthly_Long_Distance_Charges" id="Avg_Monthly_Long_Distance_Charges" class="form-control" min="0" value="{{ form_data.Avg_Monthly_Long_Distance_Charges if form_data else 12.5 }}" required>
+            </div>
+          </div>
+
+          <button type="submit" class="btn">Analyze Churn Risk</button>
+          {% if prediction %}
+            <a href="/" class="btn btn-clear">Clear Form</a>
+          {% endif %}
+        </form>
+      </div>
+
+      <!-- Right Column: Results & Gauge -->
+      <div class="card">
+        {% if error %}
+          <div class="alert">
+            <i class="fa-solid fa-circle-exclamation"></i> {{ error }}
+          </div>
+        {% endif %}
+
+        {% if not prediction %}
+          <div style="text-align: center; padding: 6rem 1rem; color: var(--text-muted);">
+            <i class="fa-solid fa-chart-line" style="font-size: 4rem; margin-bottom: 1.5rem; opacity: 0.5;"></i>
+            <p>Enter the subscriber details on the left and click "Analyze Churn Risk" to see the prediction.</p>
+          </div>
+        {% else %}
+          <div class="result-panel">
+            
+            <!-- Circular Gauge -->
+            <div class="gauge-wrapper">
+              <svg class="gauge-circle" viewBox="0 0 100 100">
+                <circle class="gauge-bg" cx="50" cy="50" r="40"></circle>
+                <!-- Circumference = 2 * pi * 40 = 251.3 -->
+                <circle class="gauge-fill {{ risk_color }}" cx="50" cy="50" r="40" 
+                        stroke-dasharray="251.3" 
+                        stroke-dashoffset="{{ 251.3 - (251.3 * (churn_probability|float) / 100) }}">
+                </circle>
+              </svg>
+              <div class="gauge-text">
+                <span class="gauge-value">{{ churn_probability }}%</span>
+                <span class="gauge-label">Churn Risk</span>
+              </div>
+            </div>
+
+            <!-- Risk Level Badges -->
+            <span class="risk-badge {{ risk_color }}">{{ risk_level }} Risk Level</span>
+
+            <!-- Recommendation and status -->
+            <div class="result-summary">
+              <h2>Customer Status: {{ prediction }}</h2>
+              <p style="margin-top: 1rem;">
+                {% if risk_level == 'High' %}
+                  <strong style="color: var(--danger);">Action Required:</strong> This subscriber has an extremely high likelihood of canceling their subscription. Consider offering retention incentives, contract renewals, or direct service quality checks immediately.
+                {% elif risk_level == 'Medium' %}
+                  <strong style="color: var(--warning);">Monitor Closely:</strong> This subscriber shows moderate signs of churn. They may be sensitive to contract changes or price increases. Consider proactive communication or survey feedback.
+                {% else %}
+                  <strong style="color: var(--success);">Healthy Status:</strong> This customer is highly stable and shows minimal risk of churning. Maintain standard account health checks and loyalty programs.
+                {% endif %}
+              </p>
+            </div>
+            
+          </div>
+        {% endif %}
+      </div>
+    </main>
+  </div>
+
+</body>
+</html>
